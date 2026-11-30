@@ -1577,3 +1577,10 @@ variable "putin_khuylo" {
   type        = bool
   default     = true
 }
+
+# MUSCLE modification: independently stage subnet association changes.
+variable "single_nat_gateway_subnet_associations" {
+  description = "Override only private/database subnet association indexing. Null follows single_nat_gateway. Use true with multiple NATs to drain to the first route tables before retiring the other NATs and tables."
+  type        = bool
+  default     = null
+}
