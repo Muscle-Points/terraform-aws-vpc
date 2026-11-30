@@ -1,3 +1,4 @@
+# MUSCLE modification: independently stage private/database subnet associations.
 locals {
   len_public_subnets      = max(length(var.public_subnets), length(var.public_subnet_ipv6_prefixes))
   len_private_subnets     = max(length(var.private_subnets), length(var.private_subnet_ipv6_prefixes))
@@ -273,7 +274,7 @@ resource "aws_route_table_association" "private" {
   subnet_id = element(aws_subnet.private[*].id, count.index)
   route_table_id = element(
     aws_route_table.private[*].id,
-    var.single_nat_gateway ? 0 : count.index,
+    coalesce(var.single_nat_gateway_subnet_associations, var.single_nat_gateway) ? 0 : count.index,
   )
 }
 
@@ -407,7 +408,7 @@ resource "aws_route_table_association" "database" {
   subnet_id = element(aws_subnet.database[*].id, count.index)
   route_table_id = element(
     coalescelist(aws_route_table.database[*].id, aws_route_table.private[*].id),
-    var.create_database_subnet_route_table ? var.single_nat_gateway || var.create_database_internet_gateway_route ? 0 : count.index : count.index,
+    coalesce(var.single_nat_gateway_subnet_associations, var.single_nat_gateway) || (var.create_database_subnet_route_table && var.create_database_internet_gateway_route) ? 0 : count.index,
   )
 }
 
